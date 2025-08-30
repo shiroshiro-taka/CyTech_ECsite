@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>購入完了</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+	<link rel="stylesheet" th:href="@{/css/purchase.css}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div th:insert="~{fragments/header :: header-fragment}"></div>
+
+    <main class="flex-grow-1">
+        <div class="container mt-5 purchase-container">
+            <h2 class="mb-4 text-center">購入が完了しました！</h2>
+            <div class="alert alert-success text-center mt-4" role="alert">
+                ご注文いただきありがとうございます。<br>
+                ご注文内容は後ほどマイページにてご確認いただけます。
+            </div>
+
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    ご注文内容
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="item : ${purchaseItems}">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center">
+                                <img th:if="${item.product.imgPath != null and not item.product.imgPath.isEmpty()}"
+                                     th:src="${item.product.imgPath}"
+                                     th:alt="${item.product.productName}"
+                                     class="img-fluid rounded" style="max-height: 100px;">
+                                <span th:unless="${item.product.imgPath != null and not item.product.imgPath.isEmpty()}" class="text-muted">
+                                    画像なし
+                                </span>
+                            </div>
+                            <div class="col-md-7">
+                                <h5 class="mb-1" th:text="${item.product.productName}">商品名</h5>
+                                <p class="mb-1"><strong>数量:</strong> <span th:text="${item.quantity}"></span></p>
+                                <p class="text-muted mb-0" th:if="${item.saleItem != null}">
+                                    <strong><span style="color:red" th:text="'価格: ' + ${#numbers.formatInteger(item.saleItem.discountedPrice, 0)} + '円（税込）'"></span></strong>
+                                    <span style="text-decoration: line-through;" th:text="${#numbers.formatInteger(item.product.includeTax, 0)} + '円'"></span>
+                                </p>
+                                <p class="text-muted mb-0" th:unless="${item.saleItem != null}" th:text="'価格: ' + ${#numbers.formatInteger(item.product.includeTax, 0)} + '円（税込）'"></p>
+                            </div>
+                            <div class="col-md-3 text-right">
+                                <p class="mb-0"><strong>小計:</strong> <span th:if="${item.saleItem != null}" th:text="${#numbers.formatInteger(item.saleItem.discountedPrice * item.quantity, 0)}"></span>
+                                <span th:unless="${item.saleItem != null}" th:text="${#numbers.formatInteger(item.product.includeTax * item.quantity, 0)}"></span>円（税込）</p>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+                <div class="card-footer text-right bg-light">
+                    <h4><strong>合計金額: <span th:text="${#numbers.formatInteger(totalPrice, 0)}"></span>円（税込）</strong></h4>
+                </div>
+            </div>
+            
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    お届け先情報
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><strong>お届け先住所:</strong> <span th:text="${streetAddress}"></span> <span th:text="${apartmentName}"></span></p>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-end mt-4 mb-5">
+                <a th:href="@{/}" class="btn btn-primary btn-lg w-25">TOP画面に戻る</a>
+            </div>
+        </div>
+    </main>
+
+    <div th:insert="~{fragments/footer :: footer-fragment}"></div>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product.productName} + ' - 商品詳細'"></title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+	<link rel="stylesheet" th:href="@{/css/product-detail.css}">
+</head>
+<body>
+     <div th:insert="~{fragments/header :: header-fragment}"></div> 
+
+    <main class="container">
+        <div class="left-column">
+            <h2 class="page-title" th:text="${product.productName}"></h2>
+
+            <div class="top-area">
+                <div class="product-image-container">
+                    <img th:if="${product.imgPath != null and not product.imgPath.isEmpty()}"
+                         th:src="${product.imgPath}"
+                         th:alt="${product.productName}">
+                    <div th:unless="${product.imgPath != null and not product.imgPath.isEmpty()}" class="no-image">
+                        <span>No image</span>
+                    </div>
+                </div>
+
+                <div class="product-details">
+                    <p><strong>メーカー:</strong> <span th:text="${product.company.companyName}"></span></p>
+
+                    <div th:if="${saleItem != null}">
+                        <div class="sale-info">
+                            <p th:text="${saleItem.saleName}"></p>
+                            <p th:text="'セール期間(終了): '+ ${#temporals.format(saleItem.endMonth, 'yyyy/MM/dd HH:mm')}"></p>
+                        </div>
+                        <div class="product-price">
+                            <p>
+                                <strong>価格(税込):</strong> 
+                                <span class="original-price" th:text="${#numbers.formatInteger(product.includeTax, 0)}"></span>円
+                                <br>
+                                <strong>→</strong> 
+                                <span class="sale-price" th:text="${#numbers.formatInteger(saleItem.discountedPrice, 0)}"></span>円
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div th:unless="${saleItem != null}">
+                        <div class="product-price">
+                             <p><strong>価格(税込):</strong> <span class="price" th:text="${#numbers.formatInteger(product.includeTax, 0)}"></span>円</p>
+                        </div>
+                    </div>
+
+                    <p><strong>在庫数:</strong> <span th:text="${product.stock}"></span></p>
+                    <p th:text="${product.comment}"></p>
+                </div>
+            </div>
+            
+            <div class="review-section">
+                <h2 class="review-header">口コミ</h2>
+                <div th:if="${reviews != null and not reviews.isEmpty()}">
+                    <div class="review-card" th:each="review : ${reviews}">
+                        <div class="review-meta">
+                            <span class="user-name" th:text="${review.dummyUserName}">ユーザー名</span>
+                            <span class="post-date" th:text="${#temporals.format(review.createAt, 'yyyy/MM/dd HH:mm')}">投稿日時</span>
+                        </div>
+                        <div class="review-comment">
+                            <p>コメント: <span th:text="${review.comment}">口コミのテキストがここに入ります。</span></p>
+                        </div>
+                        <div class="review-rating">
+                            <span>評価 (5段階):</span>
+                            <span th:each="i : ${#numbers.sequence(1, 5)}"
+                                  th:class="${i <= review.rating} ? 'star' : 'star-empty'"
+                                  th:text="${i <= review.rating} ? '★' : '☆'">★</span>
+                        </div>              
+                    </div>
+                </div>
+                <div th:unless="${reviews != null and not reviews.isEmpty()}">
+                    <p>まだ口コミはありません。</p>
+                </div>
+                <div class="review-actions">
+                    <a th:if="${product.stock > 0}" th:href="@{/purchase_detail(productId=${product.productId})}" class="review-post-button" style="margin-right: auto; text-decoration: none; padding: 10px; color: white;">単品購入</a>
+                    <span th:unless="${product.stock > 0}" class="btn btn-secondary disabled" style="margin-right: auto;">在庫切れ</span>
+                    <a th:href="@{/review/post(productId=${product.productId})}" class="review-post-button" style="text-decoration: none; padding: 10px; color: white;">口コミ投稿</a>
+                </div>        
+            </div>
+        </div>
+		<div class="right-column">
+		    <div class="cart-area">
+		        <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+		            <span th:text="${errorMessage}"></span>
+		        </div>
+		        
+		        <div th:if="${product.stock > 0}">
+		            <form th:action="@{/add-to-cart}" method="post">
+		                <input type="hidden" name="productId" th:value="${product.productId}">
+		                <button type="submit" class="add-to-cart-button">カートに入れる</button>
+		                <div class="quantity-container">
+		                    <label for="quantity">数量:</label>
+		                    <input type="number" id="quantity" name="quantity" value="1" min="1" th:max="${product.stock}">
+		                </div>
+		            </form>
+		        </div>
+		        <div th:unless="${product.stock > 0}">
+		            <p class="out-of-stock-text">商品入荷までお待ちください</p>
+		        </div>
+		        
+		        <div class="price-display">
+		            <div th:if="${saleItem != null}">
+		                <p>
+		                    <p>価格(税込):<span class="original-price" th:text="${#numbers.formatInteger(product.includeTax, 0)}"></span>円</p> 
+		                    <strong>→</strong> 
+		                    <span class="sale-price" th:text="${#numbers.formatInteger(saleItem.discountedPrice, 0)}"></span>円
+		                </p>
+		            </div>
+		            
+		            <div th:unless="${saleItem != null}">
+		                 <p><strong>価格(税込):</strong> <span class="price" th:text="${#numbers.formatInteger(product.includeTax, 0)}"></span>円</p>
+		            </div>
+		            
+		            <p><strong>在庫数:</strong>
+		                <span th:if="${product.stock > 0}" th:text="${product.stock}"></span>
+		                <span th:unless="${product.stock > 0}">在庫切れ</span>
+		            </p>
+		        </div>
+		    </div>
+		</div>
+    </main>
+
+     <div th:insert="~{fragments/footer :: footer-fragment}"></div> 
+	 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+</body>
+</html>

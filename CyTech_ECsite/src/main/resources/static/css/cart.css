@@ -1,0 +1,26 @@
+@charset "UTF-8";
+
+.product-image {
+           width: 100%;
+           height: auto;
+       }
+       .sidebar {
+           border: 1px solid #dee2e6;
+           padding: 1rem;
+           border-radius: .25rem;
+       }
+       .cart-item {
+           border-bottom: 1px solid #dee2e6;
+           padding-bottom: 1rem;
+           margin-bottom: 1rem;
+       }
+       .original-price {
+           text-decoration: line-through;
+           color: #999;
+           font-size: 0.9em;
+       }
+       .sale-price {
+           font-size: 1.2em;
+           color: #e53935;
+           font-weight: bold;
+       }

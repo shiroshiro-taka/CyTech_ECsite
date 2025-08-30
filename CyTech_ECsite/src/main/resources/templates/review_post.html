@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>口コミ投稿画面</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+	<link rel="stylesheet" th:href="@{/css/review_post.css}">
+</head>
+<body>
+	<div th:insert="~{fragments/header :: header-fragment}"></div> 
+	<div class="container">
+			<h2>口コミ投稿画面</h2>
+
+			<form th:action="@{/review/save}" th:object="${review}" method="post" enctype="multipart/form-data">
+			    <input type="hidden" th:field="*{product.productId}">
+
+			    <div class="form-group">
+			        <label for="dummyUserName">ユーザー名 <span class="required">(任意)</span></label>
+			        <input type="text" id="dummyUserName" th:field="*{dummyUserName}">
+			    </div>
+			    
+			    <div class="form-group">
+			        <label for="rating">評価 (5段階) <span class="required">(必須)</span></label>
+			        <select id="rating" th:field="*{rating}" class="rating-select" required>
+			            <option value="5">★★★★★ (5)</option>
+			            <option value="4">★★★★☆ (4)</option>
+			            <option value="3">★★★☆☆ (3)</option>
+			            <option value="2">★★☆☆☆ (2)</option>
+			            <option value="1">★☆☆☆☆ (1)</option>
+			        </select>
+			    </div>
+
+			    <div class="form-group">
+			        <label for="email">メールアドレス<span class="required">(必須)</span></label>
+			        <input type="email" id="email" name="email">
+			    </div>
+			    
+			    <div class="form-group">
+			        <label for="comment">コメント <span class="required">(必須)</span></label>
+			        <textarea id="comment" th:field="*{comment}" required></textarea>
+			    </div>
+
+			    <div class="form-group">
+			        <label for="image">画像ファイル</label>
+			        <input type="file" id="image" name="image">
+			    </div>
+			    
+			    <div class="form-actions">
+			        <button type="submit" class="post-button">投稿</button>
+			    </div>
+			</form>
+	</div>
+	
+	<div th:insert="~{fragments/footer :: footer-fragment}"></div> 
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+</body>
+</html>

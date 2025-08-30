@@ -1,0 +1,37 @@
+@charset "UTF-8";
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+.navbar-nav .nav-link {
+    width: 50%;
+    text-align: left;
+}
+@media (max-width: 991.98px) {
+    .navbar-nav {
+        width: 50%; 
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .search-form-mobile {
+        display: flex;
+        flex-direction: column; 
+        width: 100%;
+        gap: 0.5rem;
+        padding-bottom: 1rem;
+    }
+    .search-form-mobile input,
+    .search-form-mobile select,
+    .search-form-mobile button {
+        width: 50%;
+    }
+}
+@media (min-width: 992px) {
+    .search-form-pc {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap; 
+        gap: 1rem; 
+    }
+}

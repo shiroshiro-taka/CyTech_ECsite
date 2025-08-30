@@ -1,0 +1,9 @@
+@charset "UTF-8";
+
+.product-image-container img {
+    object-fit: contain;
+}
+.price {
+    font-weight: bold;
+    color: #d9534f;
+}
